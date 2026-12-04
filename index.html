@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>和風・昭和レトロ神経衰弱（絵合わせ）</title>
+  <style>
+    /* ==========================================================================
+       基本リセット＆高齢者向けアクセシビリティ設定
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation; /* ダブルタップ拡大防止・即時タップ反応 */
+    }
+
+    :root {
+      --bg-washi: #FAF3E0;        /* 温かみのある和紙クリーム */
+      --bg-panel: #FFFDF8;        /* カード表面・パネル白 */
+      --wood-frame: #8B5A2B;      /* 昭和の木のぬくもり */
+      --wood-light: #E6D5B8;      /* 畳・白木アクセント */
+      --indigo: #1D3557;          /* 深い藍色（メイン文字・裏面） */
+      --indigo-light: #2B4C7E;
+      --vermilion: #D62828;       /* 朱色（アクセント・ボタン） */
+      --vermilion-dark: #A61C1C;
+      --gold: #D4A373;            /* 金茶色 */
+      --gold-bright: #E9B44C;     /* 揃った時の黄金枠 */
+      --matcha: #2E7D32;          /* 抹茶緑（ヒント・完了） */
+      --text-main: #1F2421;
+      --text-muted: #5C5346;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+      background-color: var(--bg-washi);
+      /* 和紙の繊維を思わせる繊細な背景テクスチャ */
+      background-image:
+        radial-gradient(rgba(139, 90, 43, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(29, 53, 87, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* アプリ全体コンテナ */
+    .app-container {
+      width: 100%;
+      max-width: 780px;
+      min-height: 100dvh;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       ヘッダー＆上部コントロール（テーマ切替・難易度・音声）
+       ========================================================================== */
+    .header-box {
+      background: var(--bg-panel);
+      border: 3px solid var(--wood-light);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 12px rgba(45, 30, 15, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 4.2vw, 1.55rem);
+      font-weight: 900;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .title-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--vermilion);
+      color: #fff;
+      font-size: 0.85em;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    /* 立体感のある押しやすいシニア向けボタン */
+    .retro-btn {
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .retro-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .retro-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 音声ボタン */
+    .btn-sound {
+      background: #F4ECE1;
+      color: var(--indigo);
+      border: 2px solid var(--gold);
+      padding: 7px 12px;
+      font-size: 0.95rem;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+
+    .btn-sound.muted {
+      background: #E5E5E5;
+      color: #555;
+      border-color: #BBB;
+    }
+
+    /* テーマ＆難易度タブ行 */
+    .selector-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .selector-grid {
+        grid-template-columns: 1.15fr 1fr;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      background: #EFE6D5;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+      border: 1.5px solid #D9C8AE;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 6px;
+      font-size: clamp(0.88rem, 3.2vw, 1.02rem);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      box-shadow: none;
+      min-height: 44px;
+      line-height: 1.2;
+      flex-direction: column;
+    }
+
+    .tab-btn .sub-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .tab-btn.active-theme {
+      background: var(--vermilion);
+      color: #FFF;
+      box-shadow: 0 2px 5px rgba(214, 40, 40, 0.3);
+    }
+
+    .tab-btn.active-diff {
+      background: var(--indigo);
+      color: #FFF;
+      box-shadow: 0 2px 5px rgba(29, 53, 87, 0.3);
+    }
+
+    /* ==========================================================================
+       ステータスバー（めくった回数・ペア進捗・お助けボタン）
+       ========================================================================== */
+    .status-bar {
+      background: var(--bg-panel);
+      border: 2.5px solid var(--wood-light);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      background: #F7EFE2;
+      padding: 5px 11px;
+      border-radius: 10px;
+      border: 1.5px solid #E2D1B7;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--indigo);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn-hint {
+      background: var(--matcha);
+      color: #FFF;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      min-height: 44px;
+    }
+
+    .btn-restart {
+      background: #FFF;
+      color: var(--indigo);
+      border: 2px solid var(--indigo);
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      min-height: 44px;
+    }
+
+    /* ==========================================================================
+       カード盤面グリッド
+       ========================================================================== */
+    .board-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .card-grid {
+      width: 100%;
+      display: grid;
+      gap: 10px;
+      perspective: 1200px;
+    }
+
+    /* やさしい（6枚：3ペア） */
+    .card-grid.grid-6 {
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 580px;
+    }
+    @media (max-width: 420px) {
+      .card-grid.grid-6 {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 380px;
+      }
+    }
+
+    /* ふつう（12枚：6ペア） */
+    .card-grid.grid-12 {
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 560px;
+    }
+    @media (min-width: 560px) {
+      .card-grid.grid-12 {
+        grid-template-columns: repeat(4, 1fr);
+        max-width: 680px;
+      }
+    }
+
+    /* じっくり（16枚：8ペア） */
+    .card-grid.grid-16 {
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 680px;
+    }
+
+    /* ==========================================================================
+       個別のカードデザイン＆3Dフリップアニメーション
+       ========================================================================== */
+    .memory-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 4.5;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 16px;
+    }
+
+    /* 6枚モードの時はさらに大きくゆったり表示 */
+    .grid-6 .memory-card {
+      aspect-ratio: 4 / 4.2;
+    }
+
+    .memory-card.flipped,
+    .memory-card.matched,
+    .memory-card.peeking {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 12px rgba(29, 53, 87, 0.16);
+      overflow: hidden;
+    }
+
+    /* --- カード裏面（伝統文様・麻の葉風＆花札額縁） --- */
+    .card-back {
+      background-color: var(--indigo);
+      border: 4px solid #F4E8D1;
+      outline: 2.5px solid var(--indigo);
+      padding: 6px;
+    }
+
+    .card-back-inner {
+      width: 100%;
+      height: 100%;
+      border: 2px solid rgba(233, 180, 76, 0.65);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      /* 麻の葉・七宝風の和柄SVGパターン背景 */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23E9B44C' stroke-opacity='0.28' stroke-width='1.2'%3E%3Cpath d='M20 0 L40 20 L20 40 L0 20 Z'/%3E%3Cpath d='M0 0 L40 40 M40 0 L0 40'/%3E%3Cpath d='M20 0 L20 40 M0 20 L40 20'/%3E%3Ccircle cx='20' cy='20' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .card-back-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--vermilion);
+      border: 2.5px solid #F7E7CE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFDF8;
+      font-weight: 900;
+      font-size: 1.15rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    /* --- カード表面（イラスト＋大きな日本語名） --- */
+    .card-front {
+      background: var(--bg-panel);
+      border: 3.5px solid var(--wood-frame);
+      transform: rotateY(180deg);
+      padding: 6px 4px 5px;
+      justify-content: space-between;
+    }
+
+    .card-art {
+      width: 78%;
+      height: 66%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-art svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+    }
+
+    .card-label {
+      width: 94%;
+      text-align: center;
+      font-size: clamp(0.85rem, 3.3vw, 1.18rem);
+      font-weight: 900;
+      color: var(--indigo);
+      background: #F6EFE2;
+      border-radius: 8px;
+      padding: 3px 2px;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* 16枚モード時の文字サイズ微調整 */
+    .grid-16 .card-label {
+      font-size: clamp(0.75rem, 2.8vw, 1.02rem);
+    }
+
+    /* --- ペア成立時（そろった！）の演出 --- */
+    .memory-card.matched .card-front {
+      border-color: var(--gold-bright);
+      background: #FFFDF2;
+      box-shadow: 0 0 0 3px rgba(233, 180, 76, 0.45), 0 6px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .memory-card.matched .card-label {
+      background: #FDECC8;
+      color: #8A4B08;
+    }
+
+    .matched-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--vermilion);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .memory-card.matched .matched-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes matchBounce {
+      0% { transform: rotateY(180deg) scale(1); }
+      45% { transform: rotateY(180deg) scale(1.08); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    .memory-card.just-matched {
+      animation: matchBounce 0.5s ease;
+    }
+
+    /* ==========================================================================
+       優しいメッセージバナー＆クリア祝福モーダル
+       ========================================================================== */
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--indigo);
+      color: #FFF;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      border: 2px solid var(--gold-bright);
+      z-index: 40;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* クリア祝福モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 20, 15, 0.62);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 5px solid var(--gold-bright);
+      outline: 3px solid var(--vermilion);
+      border-radius: 24px;
+      padding: 24px 20px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      animation: modalPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-fanfare-icon {
+      font-size: 3rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--vermilion);
+    }
+
+    .modal-subtitle {
+      margin: 0 0 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .result-summary {
+      background: #F7EFE2;
+      border: 2px solid #DFC9A6;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+    }
+
+    .result-item-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .result-item-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--indigo);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary-large {
+      background: var(--vermilion);
+      color: #FFF;
+      font-size: 1.2rem;
+      padding: 14px 16px;
+      min-height: 54px;
+    }
+
+    .btn-secondary-large {
+      background: var(--indigo);
+      color: #FFF;
+      font-size: 1.08rem;
+      padding: 12px 16px;
+      min-height: 50px;
+    }
+
+    /* 確認ダイアログ（やり直し用・alert/confirm不使用） */
+    .confirm-box {
+      max-width: 380px;
+      border-color: var(--indigo);
+      outline: none;
+    }
+
+    .confirm-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .confirm-row .retro-btn {
+      flex: 1;
+      min-height: 50px;
+      font-size: 1.05rem;
+    }
+
+    /* 桜吹雪エフェクト用キャンバス */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- 上部ヘッダー：タイトル・音声切替・テーマ＆難易度選択 -->
+    <header class="header-box">
+      <div class="title-row">
+        <h1 class="game-title">
+          <span class="title-emblem">和風</span>
+          <span>昭和レトロ絵合わせ</span>
+        </h1>
+        <button id="btn-sound" class="retro-btn btn-sound" onclick="toggleSound()" aria-label="音声の切り替え">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text">音あり</span>
+        </button>
+      </div>
+
+      <div class="selector-grid">
+        <!-- テーマ切替 -->
+        <div class="control-group" role="group" aria-label="絵柄のテーマ選択">
+          <button id="theme-sushi" class="retro-btn tab-btn active-theme" onclick="selectTheme('sushi')">
+            <span>🍣 お寿司・和菓子</span>
+            <span class="sub-label">おいしそうな和の味</span>
+          </button>
+          <button id="theme-showa" class="retro-btn tab-btn" onclick="selectTheme('showa')">
+            <span>🏮 昭和レトロ・四季</span>
+            <span class="sub-label">なつかしい日本の風景</span>
+          </button>
+        </div>
+
+        <!-- 難易度（枚数）切替 -->
+        <div class="control-group" role="group" aria-label="カードの枚数選択">
+          <button id="diff-6" class="retro-btn tab-btn active-diff" onclick="selectDifficulty(6)">
+            <span>やさしい</span>
+            <span class="sub-label">6枚（3ペア）</span>
+          </button>
+          <button id="diff-12" class="retro-btn tab-btn" onclick="selectDifficulty(12)">
+            <span>ふつう</span>
+            <span class="sub-label">12枚（6ペア）</span>
+          </button>
+          <button id="diff-16" class="retro-btn tab-btn" onclick="selectDifficulty(16)">
+            <span>じっくり</span>
+            <span class="sub-label">16枚（8ペア）</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ステータスバー＆お助けボタン -->
+    <section class="status-bar" aria-label="ゲームの状況と操作">
+      <div class="stats-group">
+        <div class="stat-badge">
+          <span class="stat-label">そろった数：</span>
+          <span id="stat-matched" class="stat-value">0 / 3</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-label">めくった回数：</span>
+          <span id="stat-flips" class="stat-value">0回</span>
+        </div>
+      </div>
+
+      <div class="action-group">
+        <button id="btn-hint" class="retro-btn btn-hint" onclick="triggerHint()" title="少しだけ絵柄を見ます">
+          <span>👀 ヒント</span>
+        </button>
+        <button id="btn-restart" class="retro-btn btn-restart" onclick="openRestartConfirm()">
+          <span>🔄 やり直す</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- カード盤面 -->
+    <main class="board-wrapper">
+      <div id="card-grid" class="card-grid grid-6" role="grid" aria-label="神経衰弱のカード盤面">
+        <!-- JavaScriptでカードを生成 -->
+      </div>
+    </main>
+  </div>
+
+  <!-- 優しいお知らせトースト -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- やり直し確認モーダル（ブラウザ標準confirmの代わり） -->
+  <div id="restart-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restart-modal-title">
+    <div class="modal-card confirm-box">
+      <h2 id="restart-modal-title" class="modal-title" style="color: var(--indigo); font-size: 1.35rem;">
+        最初からやり直しますか？
+      </h2>
+      <p class="modal-subtitle" style="font-size: 1rem; margin-bottom: 8px;">
+        カードをシャッフルして新しく始めます。
+      </p>
+      <div class="confirm-row">
+        <button class="retro-btn" style="background: #E5DEC9; color: #333;" onclick="closeRestartConfirm()">
+          つづける
+        </button>
+        <button class="retro-btn" style="background: var(--vermilion); color: #FFF;" onclick="confirmRestart()">
+          やり直す
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ステージクリア祝福モーダル -->
+  <div id="clear-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+    <div class="modal-card">
+      <div class="modal-fanfare-icon">🌸 🎉 🍵</div>
+      <h2 id="clear-modal-title" class="modal-title">お見事です！<br>全部そろいました！</h2>
+      <p id="clear-praise-msg" class="modal-subtitle">素晴らしい記憶力ですね！</p>
+
+      <div class="result-summary">
+        <div>
+          <div class="result-item-label">めくった回数</div>
+          <div id="result-flips" class="result-item-val">0回</div>
+        </div>
+        <div>
+          <div class="result-item-label">かかった時間</div>
+          <div id="result-time" class="result-item-val">0秒</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="retro-btn btn-primary-large" onclick="playAgainSame()">
+          🔄 同じ設定でもう一度遊ぶ
+        </button>
+        <button id="btn-next-challenge" class="retro-btn btn-secondary-large" onclick="playNextChallenge()">
+          ✨ 次のテーマ・枚数に挑戦する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 1. 高コントラスト・カスタム和風SVGイラスト定義（全16種類）
+     *    高齢者でもひと目で分かりやすい太めの輪郭と鮮やかな配色を採用
+     * ==========================================================================
+     */
+    const CARD_THEMES = {
+      sushi: {
+        name: 'お寿司・和菓子',
+        items: [
+          {
+            id: 'maguro',
+            label: 'まぐろ',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- シャリ -->
+              <rect x="20" y="54" width="60" height="26" rx="12" fill="#FFFDF9" stroke="#333" stroke-width="3"/>
+              <!-- まぐろネタ -->
+              <path d="M12 56 C12 36, 88 36, 88 56 C88 64, 12 64, 12 56 Z" fill="#E63946" stroke="#7A131B" stroke-width="3"/>
+              <!-- サシ（艶ハイライト） -->
+              <path d="M25 46 Q45 41 65 46" fill="none" stroke="#FF9AA2" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M32 53 Q50 49 72 53" fill="none" stroke="#FF9AA2" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: 'salmon',
+            label: 'サーモン',
+            svg: `<svg viewBox="0 0 100 100">
+              <rect x="20" y="54" width="60" height="26" rx="12" fill="#FFFDF9" stroke="#333" stroke-width="3"/>
+              <path d="M12 56 C12 36, 88 36, 88 56 C88 64, 12 64, 12 56 Z" fill="#FF7B39" stroke="#8F3609" stroke-width="3"/>
+              <!-- サーモンの白い脂縞模様 -->
+              <path d="M26 42 L34 58 M42 40 L50 59 M58 41 L66 58 M72 44 L77 56" stroke="#FFE5D4" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: 'tamago',
+            label: 'たまご',
+            svg: `<svg viewBox="0 0 100 100">
+              <rect x="20" y="55" width="60" height="25" rx="11" fill="#FFFDF9" stroke="#333" stroke-width="3"/>
+              <rect x="14" y="38" width="72" height="22" rx="7" fill="#FFD13B" stroke="#8C6800" stroke-width="3"/>
+              <!-- 海苔の帯 -->
+              <rect x="41" y="37" width="18" height="44" rx="2" fill="#1E352F" stroke="#0D1A16" stroke-width="2.5"/>
+            </svg>`
+          },
+          {
+            id: 'ebi',
+            label: 'えび',
+            svg: `<svg viewBox="0 0 100 100">
+              <rect x="22" y="55" width="54" height="24" rx="11" fill="#FFFDF9" stroke="#333" stroke-width="3"/>
+              <!-- えび本体 -->
+              <path d="M15 55 C15 38, 65 36, 76 52 L72 60 C55 56, 20 62, 15 55 Z" fill="#FF6B6B" stroke="#8A1C1C" stroke-width="3"/>
+              <!-- 白い縞 -->
+              <path d="M30 43 L32 56 M44 42 L46 56 M58 43 L59 56" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>
+              <!-- しっぽ -->
+              <path d="M74 52 L92 40 L86 54 L93 65 L73 58 Z" fill="#E63946" stroke="#8A1C1C" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>`
+          },
+          {
+            id: 'ikura',
+            label: 'いくら',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- いくらの粒 -->
+              <circle cx="32" cy="40" r="8" fill="#FF5722" stroke="#8A1C00" stroke-width="2"/>
+              <circle cx="48" cy="37" r="8.5" fill="#FF5722" stroke="#8A1C00" stroke-width="2"/>
+              <circle cx="65" cy="40" r="8" fill="#FF5722" stroke="#8A1C00" stroke-width="2"/>
+              <circle cx="40" cy="45" r="8" fill="#FF7043" stroke="#8A1C00" stroke-width="2"/>
+              <circle cx="57" cy="45" r="8" fill="#FF7043" stroke="#8A1C00" stroke-width="2"/>
+              <!-- ツヤ点 -->
+              <circle cx="30" cy="38" r="2.2" fill="#FFF"/>
+              <circle cx="46" cy="35" r="2.2" fill="#FFF"/>
+              <circle cx="63" cy="38" r="2.2" fill="#FFF"/>
+              <!-- 軍艦の海苔 -->
+              <rect x="20" y="46" width="60" height="34" rx="8" fill="#1E352F" stroke="#0D1A16" stroke-width="3"/>
+              <path d="M22 54 Q50 58 78 54" fill="none" stroke="#3B6358" stroke-width="2"/>
+            </svg>`
+          },
+          {
+            id: 'dango',
+            label: '三色だんご',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 竹串 -->
+              <line x1="20" y1="82" x2="82" y2="20" stroke="#C89652" stroke-width="6" stroke-linecap="round"/>
+              <!-- 緑だんご -->
+              <circle cx="34" cy="68" r="14" fill="#6BBF59" stroke="#2D5E22" stroke-width="3"/>
+              <!-- 白だんご -->
+              <circle cx="51" cy="51" r="14" fill="#FFFDF7" stroke="#5C5346" stroke-width="3"/>
+              <!-- ピンクだんご -->
+              <circle cx="68" cy="34" r="14" fill="#FF8FA3" stroke="#9E2A43" stroke-width="3"/>
+              <!-- ハイライト -->
+              <circle cx="64" cy="30" r="3" fill="#FFF" opacity="0.8"/>
+              <circle cx="47" cy="47" r="3" fill="#FFF" opacity="0.8"/>
+              <circle cx="30" cy="64" r="3" fill="#FFF" opacity="0.8"/>
+            </svg>`
+          },
+          {
+            id: 'taiyaki',
+            label: 'たい焼き',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 尾びれ -->
+              <path d="M68 50 L90 32 L85 50 L90 68 Z" fill="#D98A36" stroke="#6E3B0C" stroke-width="3" stroke-linejoin="round"/>
+              <!-- 胴体 -->
+              <path d="M12 50 C12 28, 56 26, 72 50 C56 74, 12 72, 12 50 Z" fill="#E0943E" stroke="#6E3B0C" stroke-width="3"/>
+              <!-- 鱗模様 -->
+              <path d="M40 42 A7 7 0 0 1 40 52 M48 45 A7 7 0 0 1 48 55 M56 42 A7 7 0 0 1 56 52" fill="none" stroke="#8C4E12" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- 目 -->
+              <circle cx="25" cy="45" r="3.5" fill="#4A2506"/>
+            </svg>`
+          },
+          {
+            id: 'matcha',
+            label: 'お抹茶',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 茶碗 -->
+              <path d="M18 40 L82 40 L75 74 C73 80, 27 80, 25 74 Z" fill="#3D312E" stroke="#1A1412" stroke-width="3"/>
+              <!-- 高台 -->
+              <rect x="36" y="78" width="28" height="6" rx="2" fill="#5C4942" stroke="#1A1412" stroke-width="2.5"/>
+              <!-- 抹茶の緑 -->
+              <ellipse cx="50" cy="40" rx="32" ry="10" fill="#55A630" stroke="#1A1412" stroke-width="3"/>
+              <!-- 泡立ち -->
+              <ellipse cx="46" cy="40" rx="18" ry="5" fill="#9EF01A" opacity="0.75"/>
+            </svg>`
+          }
+        ]
+      },
+      showa: {
+        name: '昭和レトロ・四季',
+        items: [
+          {
+            id: 'manekineko',
+            label: '招き猫',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 耳 -->
+              <polygon points="26,38 22,16 42,28" fill="#FFFDF8" stroke="#333" stroke-width="3" stroke-linejoin="round"/>
+              <polygon points="74,38 78,16 58,28" fill="#FFFDF8" stroke="#333" stroke-width="3" stroke-linejoin="round"/>
+              <!-- 上げている右手 -->
+              <path d="M22 52 C12 42, 14 26, 24 26 C31 26, 32 38, 30 48" fill="#FFFDF8" stroke="#333" stroke-width="3"/>
+              <!-- 頭と体 -->
+              <ellipse cx="50" cy="56" rx="28" ry="30" fill="#FFFDF8" stroke="#333" stroke-width="3"/>
+              <!-- 赤い首輪と鈴 -->
+              <path d="M28 56 Q50 64 72 56" fill="none" stroke="#E63946" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="50" cy="61" r="6" fill="#FFD13B" stroke="#7A5900" stroke-width="2.5"/>
+              <!-- 顔パーツ -->
+              <path d="M35 42 Q40 37 45 42" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+              <path d="M55 42 Q60 37 65 42" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="50" cy="47" r="3" fill="#E63946"/>
+              <!-- 小判 -->
+              <ellipse cx="50" cy="76" rx="10" ry="13" fill="#FFD13B" stroke="#7A5900" stroke-width="2.5"/>
+            </svg>`
+          },
+          {
+            id: 'daruma',
+            label: 'だるま',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 赤い体 -->
+              <ellipse cx="50" cy="52" rx="34" ry="36" fill="#E63946" stroke="#7A131B" stroke-width="3.5"/>
+              <!-- 顔枠 -->
+              <ellipse cx="50" cy="42" rx="22" ry="17" fill="#FFF8E7" stroke="#7A131B" stroke-width="2.5"/>
+              <!-- 太い眉毛 -->
+              <path d="M33 35 Q41 29 47 36" fill="none" stroke="#1D1D1D" stroke-width="4" stroke-linecap="round"/>
+              <path d="M67 35 Q59 29 53 36" fill="none" stroke="#1D1D1D" stroke-width="4" stroke-linecap="round"/>
+              <!-- 目 -->
+              <circle cx="40" cy="43" r="4.5" fill="#1D1D1D"/>
+              <circle cx="60" cy="43" r="4.5" fill="#FFF" stroke="#1D1D1D" stroke-width="2.5"/>
+              <!-- 金の模様 -->
+              <path d="M32 72 L38 66 L44 72 M56 72 L62 66 L68 72" fill="none" stroke="#FFD13B" stroke-width="3" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: 'fuji',
+            label: '富士山',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 太陽 -->
+              <circle cx="72" cy="28" r="13" fill="#FF6B6B"/>
+              <!-- 山体 -->
+              <path d="M10 80 Q35 55 42 32 L58 32 Q65 55 90 80 Z" fill="#2B59C3" stroke="#162E66" stroke-width="3" stroke-linejoin="round"/>
+              <!-- 雪化粧 -->
+              <path d="M42 32 L58 32 L64 47 L56 43 L50 49 L44 43 L36 47 Z" fill="#FFFFFF" stroke="#162E66" stroke-width="2" stroke-linejoin="round"/>
+            </svg>`
+          },
+          {
+            id: 'sakura',
+            label: '桜の花',
+            svg: `<svg viewBox="0 0 100 100">
+              <g transform="translate(50,50)">
+                <!-- 5枚の花びら（先端に切り込み入り） -->
+                ${[0, 72, 144, 216, 288].map(deg => `
+                  <path transform="rotate(${deg})" d="M0 0 C-12 -14, -15 -34, -4 -38 L0 -31 L4 -38 C15 -34, 12 -14, 0 0 Z" fill="#FF9EBB" stroke="#B5385C" stroke-width="2.2" stroke-linejoin="round"/>
+                `).join('')}
+                <circle cx="0" cy="0" r="7" fill="#E63946"/>
+                <circle cx="0" cy="0" r="3" fill="#FFD13B"/>
+              </g>
+            </svg>`
+          },
+          {
+            id: 'orizuru',
+            label: '折り鶴',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 奥の翼 -->
+              <polygon points="45,50 65,20 75,45" fill="#F4A261" stroke="#7A3E0C" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- しっぽ -->
+              <polygon points="62,58 88,22 72,62" fill="#E76F51" stroke="#7A3E0C" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- 胴体 -->
+              <polygon points="30,58 52,42 72,62 50,74" fill="#FF9F1C" stroke="#7A3E0C" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- 首と頭 -->
+              <polygon points="30,58 18,30 10,36 22,38 36,64" fill="#E76F51" stroke="#7A3E0C" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- 手前の大きな翼 -->
+              <polygon points="38,54 22,18 62,48" fill="#FFBF69" stroke="#7A3E0C" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>`
+          },
+          {
+            id: 'chochin',
+            label: 'お祭り提灯',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 吊り紐 -->
+              <line x1="50" y1="8" x2="50" y2="20" stroke="#333" stroke-width="3"/>
+              <!-- 提灯本体 -->
+              <rect x="26" y="22" width="48" height="56" rx="22" fill="#E63946" stroke="#7A131B" stroke-width="3"/>
+              <!-- 骨組みの横線 -->
+              <path d="M27 36 Q50 40 73 36 M26 50 Q50 54 74 50 M27 64 Q50 68 73 64" fill="none" stroke="#9E1B24" stroke-width="2.5"/>
+              <!-- 上下の黒枠 -->
+              <rect x="34" y="18" width="32" height="7" rx="3" fill="#222"/>
+              <rect x="34" y="75" width="32" height="7" rx="3" fill="#222"/>
+              <!-- 「祭」風の白い円ラベル -->
+              <circle cx="50" cy="50" r="11" fill="#FFFDF8"/>
+              <text x="50" y="55" text-anchor="middle" font-size="14" font-weight="900" fill="#E63946">祭</text>
+            </svg>`
+          },
+          {
+            id: 'kurodenwa',
+            label: '黒電話',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 本体台座 -->
+              <path d="M18 76 L26 42 L74 42 L82 76 Z" fill="#2B2D42" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+              <!-- ダイヤル円盤 -->
+              <circle cx="50" cy="60" r="13" fill="#EDF2F4" stroke="#111" stroke-width="2.5"/>
+              <circle cx="50" cy="60" r="5" fill="#2B2D42"/>
+              <!-- 受話器 -->
+              <path d="M16 36 C16 20, 84 20, 84 36 L82 44 L66 44 L66 34 C55 31, 45 31, 34 34 L34 44 L18 44 Z" fill="#1A1B26" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+            </svg>`
+          },
+          {
+            id: 'ramune',
+            label: 'ラムネ瓶',
+            svg: `<svg viewBox="0 0 100 100">
+              <!-- 瓶のガラス本体 -->
+              <path d="M40 16 L60 16 L60 28 L66 36 L66 82 C66 86, 34 86, 34 82 L34 36 L40 28 Z" fill="#A8DADC" stroke="#1D3557" stroke-width="3" stroke-linejoin="round"/>
+              <!-- ビー玉 -->
+              <circle cx="50" cy="34" r="5.5" fill="#457B9D" stroke="#1D3557" stroke-width="2"/>
+              <!-- ラベル -->
+              <rect x="35" y="48" width="30" height="22" fill="#FFFDF8" stroke="#1D3557" stroke-width="2"/>
+              <circle cx="50" cy="59" r="6" fill="#E63946"/>
+            </svg>`
+          }
+        ]
+      }
+    };
+
+    /**
+     * ==========================================================================
+     * 2. Web Audio API サウンドエンジン（外部ファイル一切不要）
+     * ==========================================================================
+     */
+    class RetroSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, startTimeOffset = 0, volume = 0.2) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + startTimeOffset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      // カードをめくる音（軽やかな拍子木・紙の音）
+      playFlip() {
+        this.playTone(420, 'triangle', 0.08, 0, 0.22);
+        this.playTone(620, 'sine', 0.06, 0.02, 0.12);
+      }
+
+      // ペア成立音（「ピンポーン♪」明るい和風チャイム）
+      playMatch() {
+        this.playTone(659.25, 'sine', 0.25, 0, 0.25);     // ミ
+        this.playTone(880.00, 'sine', 0.45, 0.12, 0.28);  // ラ
+        this.playTone(1318.5, 'triangle', 0.4, 0.12, 0.1);
+      }
+
+      // 不一致音（優しく穏やかなマリンバ風の低い音・威圧感ゼロ）
+      playMismatch() {
+        this.playTone(330, 'sine', 0.16, 0, 0.16);
+        this.playTone(261.63, 'sine', 0.22, 0.11, 0.16);
+      }
+
+      // クリア祝福ファンファーレ（ヨナ抜き音階の華やかなメロディ）
+      playClearFanfare() {
+        const notes = [
+          { f: 523.25, t: 0.00, d: 0.22 }, // ド
+          { f: 587.33, t: 0.13, d: 0.22 }, // レ
+          { f: 659.25, t: 0.26, d: 0.22 }, // ミ
+          { f: 783.99, t: 0.39, d: 0.28 }, // ソ
+          { f: 880.00, t: 0.56, d: 0.28 }, // ラ
+          { f: 1046.5, t: 0.75, d: 0.75 }  // 高いド
+        ];
+        notes.forEach(n => {
+          this.playTone(n.f, 'triangle', n.d, n.t, 0.24);
+          this.playTone(n.f * 0.5, 'sine', n.d, n.t, 0.14);
+        });
+      }
+    }
+
+    const sound = new RetroSoundEngine();
+
+    /**
+     * ==========================================================================
+     * 3. ゲーム状態管理
+     * ==========================================================================
+     */
+    const state = {
+      theme: 'sushi',       // 'sushi' | 'showa'
+      cardCount: 6,         // 6 | 12 | 16
+      cards: [],            // カード配列
+      flippedIndices: [],   // 現在表を向いている未確定カード（最大2枚）
+      matchedCount: 0,      // 揃ったペア数
+      flipCount: 0,         // めくった回数
+      startTime: null,      // 開始時刻
+      mismatchTimer: null,  // 不一致カードを裏返すタイマー
+      isPeeking: false      // ヒント（ちら見）中フラグ
+    };
+
+    const ENCOURAGING_MESSAGES = [
+      'お見事です！よく覚えていらっしゃいましたね！',
+      '素晴らしい記憶力です！とてもお上手ですね！',
+      '気持ちよく全部そろいました！おつかれさまでした！',
+      'バッチリですね！頭のリフレッシュになりましたか？'
+    ];
+
+    /**
+     * ==========================================================================
+     * 4. ゲーム初期化＆盤面描画
+     * ==========================================================================
+     */
+    function initGame() {
+      // タイマーと状態のクリア
+      if (state.mismatchTimer) {
+        clearTimeout(state.mismatchTimer);
+        state.mismatchTimer = null;
+      }
+      state.flippedIndices = [];
+      state.matchedCount = 0;
+      state.flipCount = 0;
+      state.startTime = Date.now();
+      state.isPeeking = false;
+
+      // 選択テーマから必要なペア数だけアイテムを抽出してシャッフル
+      const themeItems = [...CARD_THEMES[state.theme].items];
+      shuffleArray(themeItems);
+      const pairCount = state.cardCount / 2;
+      const selectedItems = themeItems.slice(0, pairCount);
+
+      // ペアを作ってシャッフル
+      const deck = [];
+      selectedItems.forEach(item => {
+        deck.push({ ...item, uid: `${item.id}_1`, matched: false });
+        deck.push({ ...item, uid: `${item.id}_2`, matched: false });
+      });
+      shuffleArray(deck);
+      state.cards = deck;
+
+      renderBoard();
+      updateStatsUI();
+      closeClearModal();
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('card-grid');
+      grid.className = `card-grid grid-${state.cardCount}`;
+      grid.innerHTML = '';
+
+      state.cards.forEach((card, index) => {
+        const cardEl = document.createElement('div');
+        cardEl.className = 'memory-card';
+        cardEl.dataset.index = index;
+        cardEl.setAttribute('role', 'gridcell');
+        cardEl.setAttribute('aria-label', '伏せられたカード');
+        cardEl.onclick = () => handleCardTap(index);
+
+        cardEl.innerHTML = `
+          <div class="card-face card-back">
+            <div class="card-back-inner">
+              <div class="card-back-crest">和</div>
+            </div>
+          </div>
+          <div class="card-face card-front">
+            <span class="matched-badge">そろった！</span>
+            <div class="card-art">${card.svg}</div>
+            <div class="card-label">${card.label}</div>
+          </div>
+        `;
+
+        grid.appendChild(cardEl);
+      });
+    }
+
+    function updateStatsUI() {
+      const totalPairs = state.cardCount / 2;
+      document.getElementById('stat-matched').textContent = `${state.matchedCount} / ${totalPairs}`;
+      document.getElementById('stat-flips').textContent = `${state.flipCount}回`;
+    }
+
+    /**
+     * ==========================================================================
+     * 5. カードタップ＆ペア判定ロジック（高齢者向け快適操作）
+     * ==========================================================================
+     */
+    function handleCardTap(index) {
+      if (state.isPeeking) return;
+
+      const card = state.cards[index];
+      if (!card || card.matched) return;
+
+      // すでに表を向いているカードなら無視
+      if (state.flippedIndices.includes(index)) return;
+
+      // もし2枚不一致で表示待ちの最中に3枚目をタップした場合、
+      // 前の2枚を即座に閉じてから新しいカードを開く（ストレスのない操作感）
+      if (state.flippedIndices.length === 2) {
+        clearTimeout(state.mismatchTimer);
+        state.mismatchTimer = null;
+        closeFlippedCards();
+      }
+
+      // カードを表にする
+      state.flippedIndices.push(index);
+      state.flipCount++;
+      updateStatsUI();
+
+      const cardEl = getCardElement(index);
+      if (cardEl) {
+        cardEl.classList.add('flipped');
+        cardEl.setAttribute('aria-label', `${card.label}のカード`);
+      }
+      sound.playFlip();
+
+      // 2枚めくられたらペア判定
+      if (state.flippedIndices.length === 2) {
+        const [idx1, idx2] = state.flippedIndices;
+        const card1 = state.cards[idx1];
+        const card2 = state.cards[idx2];
+
+        if (card1.id === card2.id) {
+          // ペア成立！
+          card1.matched = true;
+          card2.matched = true;
+          state.matchedCount++;
+          state.flippedIndices = [];
+          updateStatsUI();
+
+          sound.playMatch();
+          showToast(`✨「${card1.label}」がそろいました！`);
+
+          const el1 = getCardElement(idx1);
+          const el2 = getCardElement(idx2);
+          if (el1) el1.classList.add('matched', 'just-matched');
+          if (el2) el2.classList.add('matched', 'just-matched');
+
+          // 全ペア揃ったかチェック
+          if (state.matchedCount === state.cardCount / 2) {
+            setTimeout(handleStageClear, 550);
+          }
+        } else {
+          // 不一致：高齢者が絵と名前をしっかり見て覚えられるよう1.15秒表示
+          sound.playMismatch();
+          state.mismatchTimer = setTimeout(() => {
+            closeFlippedCards();
+            state.mismatchTimer = null;
+          }, 1150);
+        }
+      }
+    }
+
+    function closeFlippedCards() {
+      state.flippedIndices.forEach(idx => {
+        const el = getCardElement(idx);
+        if (el) {
+          el.classList.remove('flipped');
+          el.setAttribute('aria-label', '伏せられたカード');
+        }
+      });
+      state.flippedIndices = [];
+    }
+
+    function getCardElement(index) {
+      return document.querySelector(`.memory-card[data-index="${index}"]`);
+    }
+
+    /**
+     * ==========================================================================
+     * 6. ヒント（ちら見）機能＆クリア祝福演出
+     * ==========================================================================
+     */
+    function triggerHint() {
+      if (state.isPeeking) return;
+      if (state.matchedCount === state.cardCount / 2) return;
+
+      // 未解決の表向きカードがあれば一旦閉じる
+      if (state.mismatchTimer) {
+        clearTimeout(state.mismatchTimer);
+        state.mismatchTimer = null;
+      }
+      closeFlippedCards();
+
+      state.isPeeking = true;
+      const hintBtn = document.getElementById('btn-hint');
+      hintBtn.disabled = true;
+
+      sound.playFlip();
+      showToast('👀 1.5秒だけ絵柄をお見せしますね！');
+
+      // まだ揃っていないカードをすべて一時的に表向きにする
+      state.cards.forEach((card, idx) => {
+        if (!card.matched) {
+          const el = getCardElement(idx);
+          if (el) el.classList.add('peeking');
+        }
+      });
+
+      setTimeout(() => {
+        state.cards.forEach((card, idx) => {
+          if (!card.matched) {
+            const el = getCardElement(idx);
+            if (el) el.classList.remove('peeking');
+          }
+        });
+        state.isPeeking = false;
+        hintBtn.disabled = false;
+      }, 1500);
+    }
+
+    function handleStageClear() {
+      sound.playClearFanfare();
+      launchSakuraConfetti();
+
+      const elapsedSec = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+      const min = Math.floor(elapsedSec / 60);
+      const sec = elapsedSec % 60;
+      const timeStr = min > 0 ? `${min}分${sec}秒` : `${sec}秒`;
+
+      document.getElementById('result-flips').textContent = `${state.flipCount}回`;
+      document.getElementById('result-time').textContent = timeStr;
+
+      const msg = ENCOURAGING_MESSAGES[Math.floor(Math.random() * ENCOURAGING_MESSAGES.length)];
+      document.getElementById('clear-praise-msg').textContent = msg;
+
+      document.getElementById('clear-modal').classList.add('open');
+    }
+
+    function closeClearModal() {
+      document.getElementById('clear-modal').classList.remove('open');
+    }
+
+    /**
+     * ==========================================================================
+     * 7. UIコントロール（テーマ・難易度・音声・やり直し確認）
+     * ==========================================================================
+     */
+    function selectTheme(themeKey) {
+      if (state.theme === themeKey) return;
+      state.theme = themeKey;
+      sound.playFlip();
+
+      document.getElementById('theme-sushi').classList.toggle('active-theme', themeKey === 'sushi');
+      document.getElementById('theme-showa').classList.toggle('active-theme', themeKey === 'showa');
+
+      initGame();
+      showToast(`「${CARD_THEMES[themeKey].name}」に切り替えました`);
+    }
+
+    function selectDifficulty(count) {
+      if (state.cardCount === count) return;
+      state.cardCount = count;
+      sound.playFlip();
+
+      [6, 12, 16].forEach(c => {
+        document.getElementById(`diff-${c}`).classList.toggle('active-diff', c === count);
+      });
+
+      initGame();
+      const label = count === 6 ? 'やさしい（6枚）' : count === 12 ? 'ふつう（12枚）' : 'じっくり（16枚）';
+      showToast(`${label}に変更しました`);
+    }
+
+    function toggleSound() {
+      sound.enabled = !sound.enabled;
+      const btn = document.getElementById('btn-sound');
+      const icon = document.getElementById('sound-icon');
+      const text = document.getElementById('sound-text');
+
+      if (sound.enabled) {
+        btn.classList.remove('muted');
+        icon.textContent = '🔊';
+        text.textContent = '音あり';
+        sound.playFlip();
+      } else {
+        btn.classList.add('muted');
+        icon.textContent = '🔇';
+        text.textContent = '音なし';
+      }
+    }
+
+    function openRestartConfirm() {
+      // まだ1回もめくっていない場合は確認なしでシャッフル
+      if (state.flipCount === 0) {
+        sound.playFlip();
+        initGame();
+        showToast('カードをシャッフルしました');
+        return;
+      }
+      sound.playFlip();
+      document.getElementById('restart-modal').classList.add('open');
+    }
+
+    function closeRestartConfirm() {
+      sound.playFlip();
+      document.getElementById('restart-modal').classList.remove('open');
+    }
+
+    function confirmRestart() {
+      document.getElementById('restart-modal').classList.remove('open');
+      sound.playFlip();
+      initGame();
+      showToast('最初から新しく始めます！');
+    }
+
+    function playAgainSame() {
+      sound.playFlip();
+      initGame();
+    }
+
+    function playNextChallenge() {
+      sound.playFlip();
+      // 次の難易度、または16枚クリア後は別テーマの6枚へ案内
+      if (state.cardCount === 6) {
+        selectDifficulty(12);
+      } else if (state.cardCount === 12) {
+        selectDifficulty(16);
+      } else {
+        const nextTheme = state.theme === 'sushi' ? 'showa' : 'sushi';
+        state.cardCount = 6;
+        [6, 12, 16].forEach(c => {
+          document.getElementById(`diff-${c}`).classList.toggle('active-diff', c === 6);
+        });
+        selectTheme(nextTheme);
+      }
+    }
+
+    // 優しいトーストメッセージ表示
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      banner.textContent = message;
+      banner.classList.add('show');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('show');
+      }, 2200);
+    }
+
+    /**
+     * ==========================================================================
+     * 8. クリア時の桜吹雪＆金箔アニメーション
+     * ==========================================================================
+     */
+    function launchSakuraConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const petals = [];
+      const colors = ['#FF9EBB', '#FFC2D1', '#FFD13B', '#E63946', '#FFFDF8'];
+
+      for (let i = 0; i < 65; i++) {
+        petals.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.6,
+          size: 8 + Math.random() * 8,
+          speedY: 1.8 + Math.random() * 2.5,
+          speedX: (Math.random() - 0.5) * 2.2,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.08,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+
+        petals.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(frame * 0.04 + p.angle) * 0.8;
+          p.angle += p.spin;
+
+          if (p.y < canvas.height + 30) {
+            active = true;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            // 桜の花びら形状
+            ctx.moveTo(0, -p.size * 0.5);
+            ctx.quadraticCurveTo(p.size * 0.6, 0, 0, p.size * 0.6);
+            ctx.quadraticCurveTo(-p.size * 0.6, 0, 0, -p.size * 0.5);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+
+        frame++;
+        if (active && frame < 240) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // ウィンドウ読み込み時にゲーム開始
+    window.addEventListener('load', initGame);
+  </script>
+</body>
+</html>
